@@ -1,0 +1,24 @@
+# version: '3.8'
+
+services:
+  # Service Apache & PHP 7.4 keur Logsheet
+  web:
+    build: .
+    # image: php:7.4-apache
+    container_name: php74_logsheet_origin
+    # user: "1000:1000" # Nyingkahan error permission di Pop!_OS
+    # entrypoint: sh -c "a2enmod rewrite && docker-php-ext-install mysqli && apache2-foreground"
+    ports:
+      - "8083:80"
+    volumes:
+      - .:/var/www/html
+    restart: always
+    networks:
+      - default
+      - db_hub
+
+# Volumes dihapus sabab database geus pindah ka imah sabelah
+
+networks:
+  db_hub:
+    external: true
