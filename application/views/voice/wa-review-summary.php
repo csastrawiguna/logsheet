@@ -50,10 +50,17 @@
                                             Average response time between customer chat and agent's reply
                                         </td>
                                         <td class="align-middle" style="width: 41.6%">
+                                            <?php
+                                                $qty = $wareviewSummaryAllTotal['qty'];
+                                                $responsePctGood = $qty > 0 ? (($wareviewSummaryAllTotal['score_response_5'] ?? 0) / $qty) * 100 : 0;
+                                                $responsePctNeed = $qty > 0 ? (($wareviewSummaryAllTotal['score_response_3'] ?? 0) / $qty) * 100 : 0;
+                                                $responsePctBad  = $qty > 0 ? (($wareviewSummaryAllTotal['score_response_1'] ?? 0) / $qty) * 100 : 0;
+                                            ?>
+
                                             <div class="row">
-                                                <?= wa2bars('Good', number_format(($wareviewSummaryAllTotal['score_response_5'] / $wareviewSummaryAllTotal['qty']) * 100, 1) . '%', $wareviewSummaryAllTotal['score_response_5'], 'success') ?>
-                                                <?= wa2bars('Need Improve', number_format(($wareviewSummaryAllTotal['score_response_3'] / $wareviewSummaryAllTotal['qty']) * 100, 1) . '%', $wareviewSummaryAllTotal['score_response_3'], 'warning') ?>
-                                                <?= wa2bars('Bad', number_format(($wareviewSummaryAllTotal['score_response_1'] / $wareviewSummaryAllTotal['qty']) * 100, 1) . '%', $wareviewSummaryAllTotal['score_response_1'], 'danger') ?>
+                                                <?= wa2bars('Good', number_format($responsePctGood, 1) . '%', $wareviewSummaryAllTotal['score_response_5'] ?? 0, 'success') ?>
+                                                <?= wa2bars('Need Improve', number_format($responsePctNeed, 1) . '%', $wareviewSummaryAllTotal['score_response_3'] ?? 0, 'warning') ?>
+                                                <?= wa2bars('Bad', number_format($responsePctBad, 1) . '%', $wareviewSummaryAllTotal['score_response_1'] ?? 0, 'danger') ?>
                                             </div>
                                         </td>
                                         <td class="align-middle" style="width: 16.7%">
@@ -70,10 +77,16 @@
                                             Accuracy of information delivered to customer
                                         </td>
                                         <td class="align-middle" style="width: 41.6%">
+                                            <?php
+                                                $accuracyPctGood = $qty > 0 ? (($wareviewSummaryAllTotal['score_accuracy_5'] ?? 0) / $qty) * 100 : 0;
+                                                $accuracyPctNeed = $qty > 0 ? (($wareviewSummaryAllTotal['score_accuracy_3'] ?? 0) / $qty) * 100 : 0;
+                                                $accuracyPctBad  = $qty > 0 ? (($wareviewSummaryAllTotal['score_accuracy_1'] ?? 0) / $qty) * 100 : 0;
+                                            ?>
+
                                             <div class="row">
-                                                <?= wa2bars('Good', number_format(($wareviewSummaryAllTotal['score_accuracy_5'] / $wareviewSummaryAllTotal['qty']) * 100, 1) . '%', $wareviewSummaryAllTotal['score_accuracy_5'], 'success') ?>
-                                                <?= wa2bars('Need Improve', number_format(($wareviewSummaryAllTotal['score_accuracy_3'] / $wareviewSummaryAllTotal['qty']) * 100, 1) . '%', $wareviewSummaryAllTotal['score_accuracy_3'], 'warning') ?>
-                                                <?= wa2bars('Bad', number_format(($wareviewSummaryAllTotal['score_accuracy_1'] / $wareviewSummaryAllTotal['qty']) * 100, 1) . '%', $wareviewSummaryAllTotal['score_accuracy_1'], 'danger') ?>
+                                                <?= wa2bars('Good', number_format($accuracyPctGood, 1) . '%', $wareviewSummaryAllTotal['score_accuracy_5'] ?? 0, 'success') ?>
+                                                <?= wa2bars('Need Improve', number_format($accuracyPctNeed, 1) . '%', $wareviewSummaryAllTotal['score_accuracy_3'] ?? 0, 'warning') ?>
+                                                <?= wa2bars('Bad', number_format($accuracyPctBad, 1) . '%', $wareviewSummaryAllTotal['score_accuracy_1'] ?? 0, 'danger') ?>
                                             </div>
                                         </td>
                                         <td class="align-middle" style="width: 16.7%">
@@ -90,10 +103,16 @@
                                             Clear sentences and unambiguous
                                         </td>
                                         <td class="align-middle" style="width: 41.6%">
+                                            <?php
+                                                $wordingPctGood = $qty > 0 ? (($wareviewSummaryAllTotal['score_wording_5'] ?? 0) / $qty) * 100 : 0;
+                                                $wordingPctNeed = $qty > 0 ? (($wareviewSummaryAllTotal['score_wording_3'] ?? 0) / $qty) * 100 : 0;
+                                                $wordingPctBad  = $qty > 0 ? (($wareviewSummaryAllTotal['score_wording_1'] ?? 0) / $qty) * 100 : 0;
+                                            ?>
+
                                             <div class="row">
-                                                <?= wa2bars('Good', number_format(($wareviewSummaryAllTotal['score_wording_5'] / $wareviewSummaryAllTotal['qty']) * 100, 1) . '%', $wareviewSummaryAllTotal['score_wording_5'], 'success') ?>
-                                                <?= wa2bars('Need Improve', number_format(($wareviewSummaryAllTotal['score_wording_3'] / $wareviewSummaryAllTotal['qty']) * 100, 1) . '%', $wareviewSummaryAllTotal['score_wording_3'], 'warning') ?>
-                                                <?= wa2bars('Bad', number_format(($wareviewSummaryAllTotal['score_wording_1'] / $wareviewSummaryAllTotal['qty']) * 100, 1) . '%', $wareviewSummaryAllTotal['score_wording_1'], 'danger') ?>
+                                                <?= wa2bars('Good', number_format($wordingPctGood, 1) . '%', $wareviewSummaryAllTotal['score_wording_5'] ?? 0, 'success') ?>
+                                                <?= wa2bars('Need Improve', number_format($wordingPctNeed, 1) . '%', $wareviewSummaryAllTotal['score_wording_3'] ?? 0, 'warning') ?>
+                                                <?= wa2bars('Bad', number_format($wordingPctBad, 1) . '%', $wareviewSummaryAllTotal['score_wording_1'] ?? 0, 'danger') ?>
                                             </div>
                                         </td>
                                         <td class="align-middle" style="width: 16.7%">
