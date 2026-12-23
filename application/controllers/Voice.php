@@ -865,6 +865,48 @@ class Voice extends MY_Controller
         exit;
     }
 
+    private function _output_xlsx($filename, $sheetTitle, array $headers, array $rows, array $numericCols = [])
+    {
+        if (ob_get_level()) {
+            ob_end_clean();
+        }
+
+        $spreadsheet = new Spreadsheet();
+        $sheet = $spreadsheet->getActiveSheet();
+        $sheet->setTitle(substr(preg_replace('/[\\\\\/\?\*\[\]:]/', '', $sheetTitle), 0, 31));
+
+        // Header
+        foreach ($headers as $colIdx => $heading) {
+            $sheet->setCellValueByColumnAndRow($colIdx + 1, 1, $heading);
+        }
+
+        // Data
+        $rowNum = 2;
+        foreach ($rows as $row) {
+            foreach (array_values($row) as $colIdx => $val) {
+                $mode = $numericCols[$colIdx] ?? null;
+                if ($mode === 'int') {
+                    $sheet->setCellValueByColumnAndRow($colIdx + 1, $rowNum, (int) $val);
+                } elseif ($mode === 'num') {
+                    $sheet->setCellValueByColumnAndRow($colIdx + 1, $rowNum, (float) $val);
+                } else {
+                    $sheet->setCellValueByColumnAndRow($colIdx + 1, $rowNum, (string) $val);
+                }
+            }
+            $rowNum++;
+        }
+
+        header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        header('Content-Disposition: attachment; filename="' . $filename . '"');
+        header('Cache-Control: max-age=0');
+
+        $writer = new Xlsx($spreadsheet);
+        $writer->save('php://output');
+        $spreadsheet->disconnectWorksheets();
+        unset($spreadsheet);
+        exit;
+    }
+
     // 1. Export Summary By Agent
     public function export_wa_summary_agent()
     {
@@ -892,7 +934,7 @@ class Voice extends MY_Controller
         }
 
         $filename = "wa_summary_agent_{$startPeriod}_to_{$endPeriod}.xls";
-        $this->_output_excel_xml($filename, 'Summary By Agent', $headers, $rows, [
+        $this->_output_xlsx($filename, 'Summary By Agent', $headers, $rows, [
             0 => 'int', 2 => 'int', 3 => 'num', 4 => 'num', 5 => 'num', 6 => 'num'
         ]);
     }
@@ -940,7 +982,7 @@ class Voice extends MY_Controller
         }
 
         $filename = "wa_detail_agent_{$startPeriod}_to_{$endPeriod}.xls";
-        $this->_output_excel_xml($filename, 'Detail Data', $headers, $rows, [
+        $this->_output_xlsx($filename, 'Detail Data', $headers, $rows, [
             0 => 'int', 6 => 'num', 8 => 'num', 10 => 'num', 12 => 'num'
         ]);
     }
@@ -991,7 +1033,7 @@ class Voice extends MY_Controller
         }
 
         $filename = "wa_not_good_findings_{$startPeriod}_to_{$endPeriod}.xls";
-        $this->_output_excel_xml($filename, 'Not Good Findings', $headers, $rows, [
+        $this->_output_xlsx($filename, 'Not Good Findings', $headers, $rows, [
             0 => 'int', 6 => 'num', 8 => 'num', 10 => 'num', 12 => 'num'
         ]);
     }
