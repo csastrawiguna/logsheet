@@ -804,6 +804,198 @@ class Voice extends MY_Controller
         $this->load->view('templates/footer');
     }
 
+    // Export to Excel
+    private function _output_excel_xml($filename, $sheetName, array $headers, array $rows, array $numericCols = [])
+    {
+        if (ob_get_level()) {
+            ob_end_clean();
+        }
+
+        header('Content-Type: application/vnd.ms-excel; charset=UTF-8');
+        header('Content-Disposition: attachment; filename="' . $filename . '"');
+        header('Pragma: no-cache');
+        header('Expires: 0');
+
+        $esc = function ($v) {
+            return htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
+        };
+
+        $safeSheet = substr(preg_replace('/[\\\\\/\?\*\[\]:]/', '', $sheetName), 0, 31);
+
+        echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
+        ?>
+        <Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
+                  xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
+            <Styles>
+                <Style ss:ID="Header">
+                    <Font ss:Bold="1" ss:Color="#FFFFFF"/>
+                    <Interior ss:Color="#2F5597" ss:Pattern="Solid"/>
+                    <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
+                </Style>
+                <Style ss:ID="Num"><NumberFormat ss:Format="0.00"/></Style>
+                <Style ss:ID="Int"><NumberFormat ss:Format="0"/></Style>
+            </Styles>
+            <Worksheet ss:Name="<?= $esc($safeSheet) ?>">
+                <Table>
+                    <Row>
+                        <?php foreach ($headers as $h): ?>
+                            <Cell ss:StyleID="Header"><Data ss:Type="String"><?= $esc($h) ?></Data></Cell>
+                        <?php endforeach; ?>
+                    </Row>
+                    <?php foreach ($rows as $r): ?>
+                        <Row>
+                            <?php foreach (array_values($r) as $idx => $val): ?>
+                                <?php
+                                $mode = $numericCols[$idx] ?? null;
+                                if ($mode === 'int') {
+                                    echo '<Cell ss:StyleID="Int"><Data ss:Type="Number">' . (int) $val . '</Data></Cell>';
+                                } elseif ($mode === 'num') {
+                                    echo '<Cell ss:StyleID="Num"><Data ss:Type="Number">' . (float) $val . '</Data></Cell>';
+                                } else {
+                                    echo '<Cell><Data ss:Type="String">' . $esc($val) . '</Data></Cell>';
+                                }
+                                ?>
+                            <?php endforeach; ?>
+                        </Row>
+                    <?php endforeach; ?>
+                </Table>
+            </Worksheet>
+        </Workbook>
+        <?php
+        exit;
+    }
+
+    // 1. Export Summary By Agent
+    public function export_wa_summary_agent()
+    {
+        check_access();
+
+        $startPeriod = $this->input->post('wareviewSummaryDateStart') ?: date('Y-m-01');
+        $endPeriod   = $this->input->post('wareviewSummaryDateEnd') ?: date('Y-m-d');
+
+        $data = $this->voice->getWaSummaryByPeriodByAgent($startPeriod, $endPeriod, NULL, 'agent', 'avg_total', 'DESC');
+
+        $headers = ['#', 'Agent', 'Qty', 'Avg Response', 'Avg Accuracy', 'Avg Wording', 'Avg Total'];
+        $rows    = [];
+        $no      = 1;
+
+        foreach ($data as $row) {
+            $rows[] = [
+                $no++,
+                $row['agent'] ?? '',
+                $row['qty'] ?? 0,
+                $row['avg_score_response'] ?? 0,
+                $row['avg_score_accuracy'] ?? 0,
+                $row['avg_score_wording'] ?? 0,
+                $row['avg_total'] ?? 0,
+            ];
+        }
+
+        $filename = "wa_summary_agent_{$startPeriod}_to_{$endPeriod}.xls";
+        $this->_output_excel_xml($filename, 'Summary By Agent', $headers, $rows, [
+            0 => 'int', 2 => 'int', 3 => 'num', 4 => 'num', 5 => 'num', 6 => 'num'
+        ]);
+    }
+
+    // 2. Export Detail Data (dari no. 1)
+    public function export_wa_detail_agent()
+    {
+        check_access();
+
+        $startPeriod = $this->input->post('wareviewSummaryDateStart') ?: date('Y-m-01');
+        $endPeriod   = $this->input->post('wareviewSummaryDateEnd') ?: date('Y-m-d');
+
+        $data = $this->voice->getWaDetailByPeriodByAgent($startPeriod, $endPeriod, NULL);
+
+        $headers = [
+            '#', 'Period', 'Agent', 'Datetime', 'Customer Phone', 'System Code',
+            'Response', 'Response Remark', 'Accuracy', 'Accuracy Remark',
+            'Wording', 'Wording Remark', 'Total Score', 'Remark'
+        ];
+        $rows = [];
+        $no   = 1;
+
+        foreach ($data as $row) {
+            $resp  = (float) ($row['score_response'] ?? 0);
+            $acc   = (float) ($row['score_accuracy'] ?? 0);
+            $word  = (float) ($row['score_wording'] ?? 0);
+            $total = $resp + $acc + $word;
+
+            $rows[] = [
+                $no++,
+                $row['period'] ?? '',
+                $row['agent'] ?? '',
+                $row['datetime'] ?? '',
+                $row['customer_phone'] ?? '',
+                $row['system_code'] ?? '',
+                $resp,
+                $row['response_remark'] ?? '',
+                $acc,
+                $row['accuracy_remark'] ?? '',
+                $word,
+                $row['wording_remark'] ?? '',
+                $total,
+                $row['remark'] ?? '',
+            ];
+        }
+
+        $filename = "wa_detail_agent_{$startPeriod}_to_{$endPeriod}.xls";
+        $this->_output_excel_xml($filename, 'Detail Data', $headers, $rows, [
+            0 => 'int', 6 => 'num', 8 => 'num', 10 => 'num', 12 => 'num'
+        ]);
+    }
+
+    // 3. Export Detail Not Good Findings
+    public function export_wa_unproper_agent()
+    {
+        check_access();
+
+        $startPeriod = $this->input->post('wareviewSummaryDateStart') ?: date('Y-m-01');
+        $endPeriod   = $this->input->post('wareviewSummaryDateEnd') ?: date('Y-m-d');
+
+        $scoreList = array_column($this->voice->getWaReviewScorelist(), 'score', 'level');
+        $maxScore  = max(1, ((int) ($scoreList['high'] ?? 5)) * 3);
+
+        $data = $this->voice->getWaUnproperByPeriodByAgent($startPeriod, $endPeriod, NULL);
+
+        $headers = [
+            '#', 'Period', 'Agent', 'Datetime', 'Customer Phone', 'System Code',
+            'Response', 'Response Remark', 'Accuracy', 'Accuracy Remark',
+            'Wording', 'Wording Remark', 'Score (%)', 'Remark'
+        ];
+        $rows = [];
+        $no   = 1;
+
+        foreach ($data as $row) {
+            $resp = (float) ($row['score_response'] ?? 0);
+            $acc  = (float) ($row['score_accuracy'] ?? 0);
+            $word = (float) ($row['score_wording'] ?? 0);
+            $pct  = (($resp + $acc + $word) / $maxScore) * 100;
+
+            $rows[] = [
+                $no++,
+                $row['period'] ?? '',
+                $row['agent'] ?? '',
+                $row['datetime'] ?? '',
+                $row['customer_phone'] ?? '',
+                $row['system_code'] ?? '',
+                $resp,
+                $row['response_remark'] ?? '',
+                $acc,
+                $row['accuracy_remark'] ?? '',
+                $word,
+                $row['wording_remark'] ?? '',
+                round($pct, 1),
+                $row['remark'] ?? '',
+            ];
+        }
+
+        $filename = "wa_not_good_findings_{$startPeriod}_to_{$endPeriod}.xls";
+        $this->_output_excel_xml($filename, 'Not Good Findings', $headers, $rows, [
+            0 => 'int', 6 => 'num', 8 => 'num', 10 => 'num', 12 => 'num'
+        ]);
+    }
+
     // isi form review balasan WA
     public function wareviewform()
     {

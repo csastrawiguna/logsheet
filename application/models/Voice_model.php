@@ -289,10 +289,17 @@ class Voice_model extends CI_Model
         $this->db->select('(AVG(score_response) + AVG(score_accuracy) + AVG(score_wording)) AS avg_total');
         $this->db->where('DATE_FORMAT(datetime, "%Y-%m-%d") >= ', $startPeriod);
         $this->db->where('DATE_FORMAT(datetime, "%Y-%m-%d") <= ', $endPeriod);
-        if (!is_null($agent) || $agent !== 'NULL' || $agent !== NULL){
+        // if (!is_null($agent) || $agent !== 'NULL' || $agent !== NULL){
+        //     $this->db->where_in('agent', $agent);
+        // }
+        // if (!is_null($groupBy) || $groupBy !== 'NULL' || $groupBy !== NULL){
+        //     $this->db->group_by($groupBy);
+        // }
+
+        if (!is_null($agent) && $agent !== 'NULL' && $agent !== '' && $agent !== []) {
             $this->db->where_in('agent', $agent);
         }
-        if (!is_null($groupBy) || $groupBy !== 'NULL' || $groupBy !== NULL){
+        if (!is_null($groupBy) && $groupBy !== 'NULL' && $groupBy !== '') {
             $this->db->group_by($groupBy);
         }
         $this->db->order_by($orderBy, $orderMethod);
@@ -323,10 +330,26 @@ class Voice_model extends CI_Model
         return $this->db->get('wa_review')->result_array();
     }
 
+    public function getWaDetailByPeriodByAgent($startPeriod, $endPeriod, $agent = NULL)
+    {
+        $this->db->select('*');
+        $this->db->where('DATE_FORMAT(datetime, "%Y-%m-%d") >=', $startPeriod);
+        $this->db->where('DATE_FORMAT(datetime, "%Y-%m-%d") <=', $endPeriod);
+        if (!is_null($agent) && $agent !== 'NULL' && $agent !== '' && $agent !== []) {
+            $this->db->where_in('agent', $agent);
+        }
+        $this->db->order_by('agent', 'ASC');
+        $this->db->order_by('datetime', 'ASC');
+        return $this->db->get('wa_review')->result_array();
+    }
+
     public function getWaUnproperByPeriodByAgent($startPeriod, $endPeriod, $agent = NULL)
     {
 
-        if (!is_null($agent) || $agent !== 'NULL' || $agent !== NULL){
+        // if (!is_null($agent) || $agent !== 'NULL' || $agent !== NULL){
+        //     $this->db->where_in('agent', $agent);
+        // }
+        if (!is_null($agent) && $agent !== 'NULL' && $agent !== '' && $agent !== []) {
             $this->db->where_in('agent', $agent);
         }
         $this->db->group_start();

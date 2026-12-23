@@ -196,7 +196,45 @@
                     <!-- Summary by Agent -->
                     <div class="row mt-4">
                         <div class="col-md-10">
+                            <!-- <p class="h5 text-indigo mb-3"><i class="fas fa-user-friends"></i> Summary By Agent</p> -->
                             <p class="h5 text-indigo mb-3"><i class="fas fa-user-friends"></i> Summary By Agent</p>
+                            <div class="d-flex flex-wrap align-items-center justify-content-start mb-1">
+                                <div class="btn-group" role="group" aria-label="Export Summary By Agent">
+                                    <?php $csrfInput = $this->config->item('csrf_protection')
+                                        ? '<input type="hidden" name="' . $this->security->get_csrf_token_name() . '" value="' . $this->security->get_csrf_hash() . '">'
+                                        : ''; ?>
+
+                                    <!-- 1. Export Summary By Agent -->
+                                    <form action="<?= site_url('voice/export_wa_summary_agent') ?>" method="post" class="d-inline mr-1">
+                                        <?= $csrfInput ?>
+                                        <input type="hidden" name="wareviewSummaryDateStart" value="<?= htmlspecialchars($startPeriod, ENT_QUOTES, 'UTF-8') ?>">
+                                        <input type="hidden" name="wareviewSummaryDateEnd" value="<?= htmlspecialchars($endPeriod, ENT_QUOTES, 'UTF-8') ?>">
+                                        <button type="submit" class="btn btn-sm btn-success">
+                                            <i class="far fa-file-excel"></i> Summary
+                                        </button>
+                                    </form>
+
+                                    <!-- 2. Export Detail Data (tina no. 1) -->
+                                    <form action="<?= site_url('voice/export_wa_detail_agent') ?>" method="post" class="d-inline mr-1">
+                                        <?= $csrfInput ?>
+                                        <input type="hidden" name="wareviewSummaryDateStart" value="<?= htmlspecialchars($startPeriod, ENT_QUOTES, 'UTF-8') ?>">
+                                        <input type="hidden" name="wareviewSummaryDateEnd" value="<?= htmlspecialchars($endPeriod, ENT_QUOTES, 'UTF-8') ?>">
+                                        <button type="submit" class="btn btn-sm btn-outline-success">
+                                            <i class="fas fa-table"></i> Detail
+                                        </button>
+                                    </form>
+
+                                    <!-- 3. Export Detail Not Good Findings -->
+                                    <form action="<?= site_url('voice/export_wa_unproper_agent') ?>" method="post" class="d-inline">
+                                        <?= $csrfInput ?>
+                                        <input type="hidden" name="wareviewSummaryDateStart" value="<?= htmlspecialchars($startPeriod, ENT_QUOTES, 'UTF-8') ?>">
+                                        <input type="hidden" name="wareviewSummaryDateEnd" value="<?= htmlspecialchars($endPeriod, ENT_QUOTES, 'UTF-8') ?>">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                                            <i class="far fa-thumbs-down"></i> Findings
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
                             <table class="table table-bordered">
                                 <thead class="thead-light">
                                     <tr class="text-center">
